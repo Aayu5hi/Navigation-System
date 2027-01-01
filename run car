@@ -1,0 +1,4 @@
+ros2 run ros_gz_sim create \
+  -file tof_car.urdf \
+  -name tof_car \
+  -x -6.2 -y -6.2 -z 0.05 -Y 1.5708
