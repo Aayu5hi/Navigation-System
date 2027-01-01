@@ -1,0 +1,101 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="airmouse_maze">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Core Gazebo Harmonic Plugins -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- Lighting -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 15 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <!-- Ground Plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 2ft x 2ft (0.61m x 0.61m) Launch Pad at Entry (bottom-left) -->
+    <model name="launch_pad">
+      <static>true</static>
+      <pose>-6.2 -6.2 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>0.61 0.61 0.01</size></box></geometry>
+          <material><ambient>0.1 0.6 0.2 1</ambient><diffuse>0.1 0.6 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Maze Structure (15m x 15m, Walls 2.44m tall, 0.1m thick) -->
+    <model name="nidar_maze_walls">
+      <static>true</static>
+      <link name="walls">
+
+        <!-- OUTER PERIMETER (Centered at 0,0 -> x,y from -7.5 to +7.5) -->
+        <!-- North Wall -->
+        <collision name="n_c"><pose>0 7.5 1.22 0 0 0</pose><geometry><box><size>15.1 0.1 2.44</size></box></geometry></collision>
+        <visual name="n_v"><pose>0 7.5 1.22 0 0 0</pose><geometry><box><size>15.1 0.1 2.44</size></box></geometry><material><ambient>0.3 0.35 0.4 1</ambient><diffuse>0.3 0.35 0.4 1</diffuse></material></visual>
+        <!-- South Wall (with 1.5m entry/exit gap at x = -6.2) -->
+        <collision name="s1_c"><pose>-7.225 -7.5 1.22 0 0 0</pose><geometry><box><size>0.55 0.1 2.44</size></box></geometry></collision>
+        <visual name="s1_v"><pose>-7.225 -7.5 1.22 0 0 0</pose><geometry><box><size>0.55 0.1 2.44</size></box></geometry><material><ambient>0.3 0.35 0.4 1</ambient><diffuse>0.3 0.35 0.4 1</diffuse></material></visual>
+        <collision name="s2_c"><pose>1.025 -7.5 1.22 0 0 0</pose><geometry><box><size>12.95 0.1 2.44</size></box></geometry></collision>
+        <visual name="s2_v"><pose>1.025 -7.5 1.22 0 0 0</pose><geometry><box><size>12.95 0.1 2.44</size></box></geometry><material><ambient>0.3 0.35 0.4 1</ambient><diffuse>0.3 0.35 0.4 1</diffuse></material></visual>
+        <!-- East Wall -->
+        <collision name="e_c"><pose>7.5 0 1.22 0 0 0</pose><geometry><box><size>0.1 15.0 2.44</size></box></geometry></collision>
+        <visual name="e_v"><pose>7.5 0 1.22 0 0 0</pose><geometry><box><size>0.1 15.0 2.44</size></box></geometry><material><ambient>0.3 0.35 0.4 1</ambient><diffuse>0.3 0.35 0.4 1</diffuse></material></visual>
+        <!-- West Wall -->
+        <collision name="w_c"><pose>-7.5 0 1.22 0 0 0</pose><geometry><box><size>0.1 15.0 2.44</size></box></geometry></collision>
+        <visual name="w_v"><pose>-7.5 0 1.22 0 0 0</pose><geometry><box><size>0.1 15.0 2.44</size></box></geometry><material><ambient>0.3 0.35 0.4 1</ambient><diffuse>0.3 0.35 0.4 1</diffuse></material></visual>
+
+        <!-- INTERNAL CORRIDORS (>= 1.2m wide) -->
+        <!-- Entry corridor wall -->
+        <collision name="iw1_c"><pose>-4.8 -4.0 1.22 0 0 0</pose><geometry><box><size>0.1 7.0 2.44</size></box></geometry></collision>
+        <visual name="iw1_v"><pose>-4.8 -4.0 1.22 0 0 0</pose><geometry><box><size>0.1 7.0 2.44</size></box></geometry><material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+
+        <!-- Horizontal divider leaving East passage -->
+        <collision name="iw2_c"><pose>-1.0 1.5 1.22 0 0 0</pose><geometry><box><size>10.0 0.1 2.44</size></box></geometry></collision>
+        <visual name="iw2_v"><pose>-1.0 1.5 1.22 0 0 0</pose><geometry><box><size>10.0 0.1 2.44</size></box></geometry><material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+
+        <!-- Mid vertical divider -->
+        <collision name="iw3_c"><pose>-1.0 -3.0 1.22 0 0 0</pose><geometry><box><size>0.1 6.0 2.44</size></box></geometry></collision>
+        <visual name="iw3_v"><pose>-1.0 -3.0 1.22 0 0 0</pose><geometry><box><size>0.1 6.0 2.44</size></box></geometry><material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+
+        <!-- ROOM 1 (2m x 2m in NE area, doorway on South) -->
+        <collision name="r1_w_c"><pose>4.5 5.5 1.22 0 0 0</pose><geometry><box><size>0.1 2.0 2.44</size></box></geometry></collision>
+        <visual name="r1_w_v"><pose>4.5 5.5 1.22 0 0 0</pose><geometry><box><size>0.1 2.0 2.44</size></box></geometry><material><ambient>0.8 0.5 0.2 1</ambient><diffuse>0.8 0.5 0.2 1</diffuse></material></visual>
+        <collision name="r1_n_c"><pose>5.5 6.5 1.22 0 0 0</pose><geometry><box><size>2.0 0.1 2.44</size></box></geometry></collision>
+        <visual name="r1_n_v"><pose>5.5 6.5 1.22 0 0 0</pose><geometry><box><size>2.0 0.1 2.44</size></box></geometry><material><ambient>0.8 0.5 0.2 1</ambient><diffuse>0.8 0.5 0.2 1</diffuse></material></visual>
+
+        <!-- ROOM 2 (2m x 2m in SE area, doorway on West) -->
+        <collision name="r2_n_c"><pose>5.5 -2.5 1.22 0 0 0</pose><geometry><box><size>2.0 0.1 2.44</size></box></geometry></collision>
+        <visual name="r2_n_v"><pose>5.5 -2.5 1.22 0 0 0</pose><geometry><box><size>2.0 0.1 2.44</size></box></geometry><material><ambient>0.8 0.5 0.2 1</ambient><diffuse>0.8 0.5 0.2 1</diffuse></material></visual>
+        <collision name="r2_s_c"><pose>5.5 -4.5 1.22 0 0 0</pose><geometry><box><size>2.0 0.1 2.44</size></box></geometry></collision>
+        <visual name="r2_s_v"><pose>5.5 -4.5 1.22 0 0 0</pose><geometry><box><size>2.0 0.1 2.44</size></box></geometry><material><ambient>0.8 0.5 0.2 1</ambient><diffuse>0.8 0.5 0.2 1</diffuse></material></visual>
+
+      </link>
+    </model>
+  </world>
+</sdf>
